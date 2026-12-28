@@ -32,7 +32,7 @@ Users have their CV as a PDF, but the app can't read its text yet. Done means a 
 2. Look for `%PDF-` in the first 1 KB. Missing: `not-pdf`. File names and MIME types can be wrong, so we don't rely on them.
 3. Check `file.size`. Over 5 MB (5 × 1024 × 1024 bytes): `too-large`. Exactly 5 MB is allowed.
 4. Load `pdfjs-dist` with `import()`, so it downloads only when needed and never runs during prerendering.
-5. Read each page in order and join its text, keeping line breaks and a blank line between pages.
+5. Read each page in order and join its text, keeping line breaks and a blank line between pages. PDF.js returns the gap between two columns as a blank item with a width. One wider than 15 units becomes a tab, so the columns can be told apart.
 6. Only whitespace: `no-text`. Otherwise, show the text.
 
 ## What could go wrong
@@ -41,7 +41,7 @@ Users have their CV as a PDF, but the app can't read its text yet. Done means a 
 | --- | --- |
 | Scanned CV (images only) | `no-text`: "We found no text in this PDF. It may be a scan." |
 | Damaged or password-protected PDF | Fourth code, `unreadable`: "We couldn't open this PDF." |
-| Columns come out in the wrong order | Accepted for now; may matter when we split into sections |
+| Lines run across two columns | A tab marks the gap, and the prompt explains it (see `parse-cv.md`). A gap of 15 units or less is still read as a space |
 | Worker fails to load under Turbopack | Tested in Chrome: the worker loads in both `next dev` and a production build. If it ever fails, PDF.js falls back to the main thread with only a console warning |
 | Worker and library versions differ | Load both from the same installed package |
 | Second file picked while the first is loading | Ignore the older result |
@@ -54,6 +54,7 @@ Vitest in Node, calling `extractPdfText` with real `File` objects:
 - PDF header padded to 5 MB + 1 byte gives `too-large`; exactly 5 MB does not
 - Blank PDF gives `no-text`
 - Valid two-page PDF returns its text in page order; damaged PDF gives `unreadable`
+- Two-column PDF has a tab between its columns; single-column PDFs have no tabs
 
 By hand, in a production build: a real CV, plus each error message. The tests don't cover the component or the worker.
 

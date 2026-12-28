@@ -1,5 +1,8 @@
 export const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
+// A blank wider than this is a gap between columns, not a space between words.
+const WIDE_GAP = 15;
+
 export type PdfError = "not-pdf" | "too-large" | "no-text" | "unreadable";
 export type PdfResult = { text: string } | { error: PdfError };
 
@@ -35,7 +38,11 @@ async function readPages(data: ArrayBuffer): Promise<string> {
       const { items } = await (await pdf.getPage(n)).getTextContent();
       pages.push(
         items
-          .map((item) => ("str" in item ? item.str + (item.hasEOL ? "\n" : "") : ""))
+          .map((item) => {
+            if (!("str" in item)) return "";
+            const isWideGap = !item.str.trim() && item.width > WIDE_GAP;
+            return (isWideGap ? "\t" : item.str) + (item.hasEOL ? "\n" : "");
+          })
           .join(""),
       );
     }

@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "next": "16.5.3",
     "pdfjs-dist": "^6.5.438",
     "react": "19.3.1",

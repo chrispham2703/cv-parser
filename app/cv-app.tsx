@@ -2,6 +2,7 @@
 
 import { use, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
+import type { Cv } from "@/lib/cv-schema";
 import {
   clearDraft,
   loadDraft,
@@ -31,6 +32,9 @@ export function CvApp() {
   const [screen, setScreen] = useState<Screen>(draft ? "edit" : "upload");
   // A newly parsed CV, waiting for the user to replace the saved one.
   const [waiting, setWaiting] = useState<ParsedCv | null>(null);
+  // The CV as it was in the last PDF. Every edit makes a new object, so this
+  // is the current CV only until the next edit.
+  const [exportedCv, setExportedCv] = useState<Cv | null>(null);
   const [isSaved, setIsSaved] = useState(true);
   const [clearFailed, setClearFailed] = useState(false);
   const [clearCount, setClearCount] = useState(0);
@@ -70,9 +74,12 @@ export function CvApp() {
     setScreen("edit");
   }
 
+  const isExported = draft !== null && draft.cv === exportedCv;
+  const editStep = isExported ? 3 : 2;
+
   return (
     <>
-      <Header currentStep={screen === "edit" ? 2 : 1} />
+      <Header currentStep={screen === "edit" ? editStep : 1} />
       <main
         ref={main}
         className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16"
@@ -103,6 +110,7 @@ export function CvApp() {
             isSaved={isSaved}
             clearFailed={clearFailed}
             onChange={(cv) => update({ ...draft, cv })}
+            onDownloaded={setExportedCv}
             onUploadAnother={() => setScreen("upload")}
             onClear={handleClear}
           />

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Cv } from "./cv-schema";
 
 const EmailSchema = z.email();
 
@@ -32,6 +33,26 @@ export function endsBeforeStart(
   const from = monthRange(start);
   const to = monthRange(end);
   return from !== null && to !== null && to.last < from.first;
+}
+
+// Counts the errors that the editor shows.
+export function countErrors(cv: Cv): number {
+  const entries = [...cv.experience, ...cv.education, ...cv.projects];
+  const badDates = entries.filter(({ start, end }) =>
+    endsBeforeStart(start, end),
+  );
+  return badDates.length + (isBadEmail(cv.contact.email) ? 1 : 0);
+}
+
+// "1 error and 2 details still need checking", or null if there are none.
+export function openIssuesNote(errors: number, details: number) {
+  const parts = [
+    errors > 0 && `${errors} ${errors === 1 ? "error" : "errors"}`,
+    details > 0 && `${details} ${details === 1 ? "detail" : "details"}`,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  const verb = errors + details === 1 ? "needs" : "need";
+  return `${parts.join(" and ")} still ${verb} checking`;
 }
 
 // Moves one item up (-1) or down (1). At either end, nothing changes.

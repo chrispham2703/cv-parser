@@ -1,12 +1,14 @@
+import { countErrors, openIssuesNote } from "@/lib/cv-checks";
 import type { Cv } from "@/lib/cv-schema";
 import type { Draft } from "@/lib/draft";
 import { countOpenWarnings } from "@/lib/edit-cv";
 import { ConfirmButton } from "./confirm-button";
 import { ContactSection } from "./contact-section";
+import { DownloadButton } from "./download-button";
 import { EntrySection } from "./entry-section";
 import { ListField, TextField } from "./field";
 import { RawText } from "./raw-text";
-import { SaveStatus } from "./save-status";
+import { SaveBar } from "./save-status";
 import { Section, SectionNav } from "./section";
 
 export function EditStep({
@@ -14,6 +16,7 @@ export function EditStep({
   isSaved,
   clearFailed,
   onChange,
+  onDownloaded,
   onUploadAnother,
   onClear,
 }: {
@@ -21,11 +24,15 @@ export function EditStep({
   isSaved: boolean;
   clearFailed: boolean;
   onChange: (cv: Cv) => void;
+  onDownloaded: (cv: Cv) => void;
   onUploadAnother: () => void;
   onClear: () => void;
 }) {
   const { cv, warnings, rawText } = draft;
-  const openWarnings = countOpenWarnings(cv, warnings);
+  const note = openIssuesNote(
+    countErrors(cv),
+    countOpenWarnings(cv, warnings),
+  );
   const editor = { cv, warnings, onChange };
 
   return (
@@ -52,17 +59,12 @@ export function EditStep({
       </div>
 
       <div className="mt-6">
-        <SaveStatus isSaved={isSaved} />
+        <SaveBar isSaved={isSaved}>
+          <DownloadButton cv={cv} note={note} onDownloaded={onDownloaded} />
+        </SaveBar>
         <div className="mt-6 grid gap-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10">
           <SectionNav />
           <div className="flex min-w-0 flex-col gap-6">
-            {openWarnings > 0 && (
-              <p className="rounded-card border border-amber-text/40 bg-amber-tint px-5 py-4 text-amber-text">
-                {openWarnings === 1
-                  ? "1 detail needs checking. It is marked below."
-                  : `${openWarnings} details need checking. They are marked below.`}
-              </p>
-            )}
             <ContactSection {...editor} />
             <Section title="Summary">
               <TextField

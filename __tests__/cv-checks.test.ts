@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { endsBeforeStart, isBadEmail, moveItem } from "../lib/cv-checks";
+import {
+  countErrors,
+  endsBeforeStart,
+  isBadEmail,
+  moveItem,
+  openIssuesNote,
+} from "../lib/cv-checks";
+import { updateContact, updateEntry } from "../lib/edit-cv";
+import { englishCv } from "./fixtures/cvs";
 
 test.each(["hoa@example.com", " alex.example@example.com.vn ", "", "  ", null])(
   "email %j has no error",
@@ -73,4 +81,27 @@ test("does not move past either end", () => {
   expect(moveItem(["a", "b"], 0, -1)).toEqual(["a", "b"]);
   expect(moveItem(["a", "b"], 1, 1)).toEqual(["a", "b"]);
   expect(moveItem([], 0, 1)).toEqual([]);
+});
+
+test("counts a bad email and bad dates in every list", () => {
+  const badDates = { start: "2025", end: "2024" };
+  let cv = englishCv.expected;
+  expect(countErrors(cv)).toBe(0);
+  cv = updateContact(cv, { email: "alex@" });
+  expect(countErrors(cv)).toBe(1);
+  cv = updateEntry(cv, "experience", 1, badDates);
+  cv = updateEntry(cv, "education", 0, badDates);
+  cv = updateEntry(cv, "projects", 0, badDates);
+  expect(countErrors(cv)).toBe(4);
+});
+
+test.each([
+  [0, 0, null],
+  [1, 0, "1 error still needs checking"],
+  [0, 1, "1 detail still needs checking"],
+  [2, 0, "2 errors still need checking"],
+  [1, 1, "1 error and 1 detail still need checking"],
+  [1, 2, "1 error and 2 details still need checking"],
+])("writes the note for %i errors and %i details", (errors, details, note) => {
+  expect(openIssuesNote(errors, details)).toBe(note);
 });
