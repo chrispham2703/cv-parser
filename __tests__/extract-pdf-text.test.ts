@@ -63,3 +63,24 @@ test("Vietnamese text is read correctly", async () => {
   expect(text).toContain("Kỹ sư phần mềm");
   expect(text).toContain("Trường Đại học Ví Dụ");
 });
+
+test("a wide gap between two columns becomes a tab", async () => {
+  expect(await readText("fake-cv-two-columns.pdf")).toBe(
+    [
+      "Alex Example",
+      "Contact\tExperience",
+      "alex@example.com\tWeb Developer, Example Company",
+      "(555) 010-0199\tJan 2023 - Present",
+      "Skills\tBuilt pages with React",
+      "JavaScript\tEducation",
+      "TypeScript\tBSc Computer Science, Example University",
+    ].join("\n"),
+  );
+});
+
+test.each(["fake-cv.pdf", "fake-cv-vietnamese.pdf"])(
+  "single-column text in %s has no tabs",
+  async (name) => {
+    expect(await readText(name)).not.toContain("\t");
+  },
+);
