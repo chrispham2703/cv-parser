@@ -20,6 +20,7 @@ No database and no new dependencies. Drag to reorder and building the export its
 - `app/cv-app.tsx` (new): holds the draft, shows the steps and the right screen.
 - `app/upload-step.tsx` (new, replaces `app/pdf-upload.tsx`): drop zone, reading, parsing.
 - `app/edit-step.tsx` and `app/field.tsx` (new): the section list and form; a label, input, warning and error.
+- `app/raw-text.tsx` (new): the collapsed raw text, used on both screens.
 - `app/page.tsx`, `app/layout.tsx`, `app/globals.css` (edit): loading state, page title, fonts, theme tokens, no dark mode.
 
 ## Data
@@ -58,7 +59,7 @@ Show an error only when the **last** month of the end is before the **first** mo
 | Text / headings / secondary text | `#131313` / `#1C2024` / `#4A5568` | 17.0 / 15.0 / 6.9 |
 | Primary button, hover (text `#131313`) | `#FFB22C`, `#E0981A` | 10.3, 7.7 |
 | Secondary button (white text) | `#525256` | 7.8 |
-| Amber text and warnings | `#9A5704` | 5.2 |
+| Amber text and warnings, also on the warning background `#FFF7EA` (our choice) | `#9A5704` | 5.2 |
 | Small accents and focus ring | `#7C3BED` | 5.2 |
 | Success | `#1E764D` | 5.1 |
 | Input borders (our choice, at least 3:1) | `#7A828C` | 3.6 |

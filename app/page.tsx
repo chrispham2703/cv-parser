@@ -1,5 +1,5 @@
-import { PdfUpload } from "./pdf-upload";
+import { CvApp } from "./cv-app";
 
 export default function Home() {
-  return <PdfUpload />;
+  return <CvApp />;
 }
