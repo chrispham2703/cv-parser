@@ -5,6 +5,9 @@ export type Warning = { path: string; value: string };
 // A complete email address. A full stop that ends a sentence is left out.
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
 
+// Real numbers have at most 15 digits. A very long one would crash the regex.
+const MAX_PHONE_DIGITS = 20;
+
 // Lists key facts in the parsed CV that do not appear in the raw text.
 export function findUnsupported(cv: Cv, rawText: string): Warning[] {
   const source = normalize(rawText);
@@ -19,7 +22,10 @@ export function findUnsupported(cv: Cv, rawText: string): Warning[] {
       .map((part) => part.replace(/\D/g, ""))
       .filter(Boolean);
     return numbers.length
-      ? numbers.every((digits) => containsPhone(rawText, digits))
+      ? numbers.every(
+          (digits) =>
+            digits.length <= MAX_PHONE_DIGITS && containsPhone(rawText, digits),
+        )
       : hasText(value);
   };
 

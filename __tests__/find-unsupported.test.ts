@@ -149,6 +149,14 @@ test("flags two phone numbers in one value when the second is shortened", () => 
   ]);
 });
 
+test("flags a phone number that is too long, without crashing", () => {
+  const phone = "1".repeat(7_900);
+  expect(findUnsupported(withContact({ phone }), phone)).toContainEqual({
+    path: "contact.phone",
+    value: phone,
+  });
+});
+
 test("flags a phone value that has no digits", () => {
   const cv = withContact({ phone: "on request" });
   expect(findUnsupported(cv, englishCv.text)).toHaveLength(1);

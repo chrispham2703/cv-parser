@@ -8,7 +8,15 @@ test.each(allCvs)("accepts the $label CV", ({ expected }) => {
 
 test("accepts a CV with every section empty", () => {
   const empty = {
-    contact: { name: null, email: null, phone: null, location: null, links: [] },
+    contact: {
+      name: null,
+      headline: null,
+      email: null,
+      phone: null,
+      location: null,
+      links: [],
+      notes: [],
+    },
     summary: null,
     experience: [],
     education: [],

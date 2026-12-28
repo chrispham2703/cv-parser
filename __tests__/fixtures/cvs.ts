@@ -5,8 +5,10 @@ type CvFixture = { text: string; expected: Cv };
 
 export const englishCv: CvFixture = {
   text: `Alex Example
+Front-end Developer
 alex@example.com | (555) 010-0199 | Example City
 https://example.com/alex
+Full work rights in Exampleland
 Profile
 Web developer who likes simple tools.
 Experience
@@ -21,16 +23,19 @@ BSc Computer Science, Example University, 2018 - 2021
 Skills
 JavaScript, TypeScript, React
 Projects
-Recipe Box
+Recipe Box, Mar 2022 - Jun 2022
+Weekend team project
 https://example.com/recipes
-A small app for saving recipes`,
+Built search, filters and a shopping list`,
   expected: {
     contact: {
       name: "Alex Example",
+      headline: "Front-end Developer",
       email: "alex@example.com",
       phone: "(555) 010-0199",
       location: "Example City",
       links: ["https://example.com/alex"],
+      notes: ["Full work rights in Exampleland"],
     },
     summary: "Web developer who likes simple tools.",
     experience: [
@@ -66,7 +71,12 @@ A small app for saving recipes`,
       {
         name: "Recipe Box",
         link: "https://example.com/recipes",
-        details: ["A small app for saving recipes"],
+        start: "Mar 2022",
+        end: "Jun 2022",
+        details: [
+          "Weekend team project",
+          "Built search, filters and a shopping list",
+        ],
       },
     ],
   },
@@ -87,10 +97,12 @@ React, Node.js`,
   expected: {
     contact: {
       name: "Nguyễn Thị Hoa",
+      headline: "Kỹ sư phần mềm",
       email: "hoa@example.com",
       phone: "0900 000 000",
       location: null,
       links: [],
+      notes: [],
     },
     summary: null,
     experience: [
@@ -126,10 +138,12 @@ Python, Drawing`,
   expected: {
     contact: {
       name: "Sam Sample",
+      headline: null,
       email: "sam@example.com",
       phone: null,
       location: null,
       links: [],
+      notes: [],
     },
     summary: null,
     experience: [],
