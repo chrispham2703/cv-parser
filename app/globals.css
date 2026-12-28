@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-page: #f4f5f6;
+  --color-card: #ffffff;
+  --color-ink: #131313;
+  --color-heading: #1c2024;
+  --color-muted: #4a5568;
+  --color-line: #ececec;
+  --color-field: #7a828c;
+  --color-primary: #ffb22c;
+  --color-primary-hover: #e0981a;
+  --color-amber-text: #9a5704;
+  --color-amber-tint: #fff7ea;
+  --color-secondary: #525256;
+  --color-accent: #7c3bed;
+  --color-success: #1e764d;
+  --color-danger: #b42318;
+
+  --radius-control: 12px;
+  --radius-card: 16px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-literata);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: light;
+  /* Keeps focused fields and section links clear of the sticky save bar. */
+  scroll-padding-top: 72px;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-heading);
+    font-family: var(--font-literata), serif;
+    font-weight: 700;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Every button is 44px high. Use one primary button per screen. */
+@utility btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  padding: 8px 20px;
+  font-weight: 600;
+  cursor: pointer;
 }
