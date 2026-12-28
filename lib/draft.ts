@@ -11,6 +11,8 @@ const DraftSchema = z.strictObject({
 });
 
 export type Draft = z.infer<typeof DraftSchema>;
+// What the parser gives us, before it is saved.
+export type ParsedCv = Omit<Draft, "version">;
 export type LoadResult =
   | { status: "loaded"; draft: Draft }
   | { status: "empty" }

@@ -28,6 +28,8 @@
 
 :root {
   color-scheme: light;
+  /* Keeps focused fields and section links clear of the sticky save bar. */
+  scroll-padding-top: 72px;
 }
 
 @layer base {

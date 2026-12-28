@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
+import type { ParsedCv } from "@/lib/draft";
 import { extractPdfText, type PdfError } from "@/lib/extract-pdf-text";
 import type { ParseResponse } from "@/lib/parse-cv";
-import type { ParsedCv } from "./cv-app";
 import { RawText } from "./raw-text";
 
 const PDF_ERRORS: Record<PdfError, string> = {
@@ -33,6 +33,14 @@ export function UploadStep({ onParsed }: { onParsed: (cv: ParsedCv) => void }) {
   const [state, setState] = useState<State>({ status: "empty" });
   const [dragging, setDragging] = useState(false);
   const latestPick = useRef(0);
+
+  // Leaving this screen cancels its work, like picking a newer file does.
+  useEffect(() => {
+    const picks = latestPick;
+    return () => {
+      picks.current++;
+    };
+  }, []);
 
   async function pickFile(file: File | undefined) {
     if (!file) return;
@@ -120,8 +128,9 @@ export function UploadStep({ onParsed }: { onParsed: (cv: ParsedCv) => void }) {
           </div>
         )}
 
-        {/* Always in the page, so screen readers announce each change. */}
-        <div role="status" className="empty:hidden">
+        {/* Never hidden, so screen readers announce each change. When it is
+            empty, the negative margin cancels its gap. */}
+        <div role="status" className="empty:-mt-6">
           {state.status === "reading" && <Busy>Reading your PDF…</Busy>}
           {state.status === "parsing" && (
             <Busy>Parsing, up to a minute…</Busy>

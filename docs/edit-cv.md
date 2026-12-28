@@ -17,9 +17,12 @@ No database and no new dependencies. Drag to reorder and building the export its
 
 - `lib/draft.ts` (new): the saved shape, and load, save and clear.
 - `lib/cv-checks.ts` (new): email and date checks, and one move function shared by all three lists.
-- `app/cv-app.tsx` (new): holds the draft, shows the steps and the right screen.
+- `lib/edit-cv.ts` (new): pure functions that change the CV (add, remove, move, update) and match warnings to fields.
+- `app/cv-app.tsx` (new): holds the draft, saves every change and shows the right screen.
+- `app/header.tsx`, `app/steps.tsx`, `app/section.tsx` (new): the page frame, steps bar, and section cards and list.
 - `app/upload-step.tsx` (new, replaces `app/pdf-upload.tsx`): drop zone, reading, parsing.
-- `app/edit-step.tsx` and `app/field.tsx` (new): the section list and form; a label, input, warning and error.
+- `app/edit-step.tsx` (new): the editor page, made of `contact-section.tsx`, `entry-section.tsx` (one list), `entry-form.tsx` (one entry) and `field.tsx` (label, input, error and warning).
+- `app/confirm-button.tsx`, `app/save-status.tsx`, `app/replace-step.tsx`, `app/saved-cv-notice.tsx` (new): confirmations, the save indicator, and the choices about a saved CV.
 - `app/raw-text.tsx` (new): the collapsed raw text, used on both screens.
 - `app/page.tsx`, `app/layout.tsx`, `app/globals.css` (edit): loading state, page title, fonts, theme tokens, no dark mode.
 
@@ -30,7 +33,7 @@ No database and no new dependencies. Drag to reorder and building the export its
 - **Load:** parse the JSON and check it with Zod. If it fails, show the upload step with "We couldn't read your saved CV", and keep the old data until a new CV is saved or the user clears it.
 - **Save:** on every change, even with errors, so no work is lost. If the browser refuses, show "Not saved". If it blocks storage completely, the app still works, but nothing is kept.
 - **Reading it safely:** the server has no `localStorage`, so the app renders only in the browser with `use(browser())` inside `<Suspense>`, as the Next.js docs advise.
-- **Lists** (details, skills, links, notes) are text boxes with one item per line. An empty field is saved as `null`.
+- **Lists** (details, skills, links, notes) are text boxes with one item per line. Blank lines are kept, so Export must skip them. An empty field is saved as `null`.
 - **Warnings** match by field and value, not position. They follow a job when it moves, and go away when the value is edited.
 - **New upload:** the saved CV is replaced only after the new one parses, and only after the user confirms.
 
@@ -76,6 +79,7 @@ Show an error only when the **last** month of the end is before the **first** mo
 - **Unit, dates:** every row of the table, both examples above, equal dates, and upper or lower case.
 - **Unit, email:** good, bad, and empty (no error).
 - **Unit, move:** up, down, and no change at either end.
+- **Unit, editing:** add, remove, move and update leave the original CV unchanged; text to list and back; warnings follow an entry and stop counting after an edit.
 - **Unit, draft** (stubbed `localStorage`): save then load; nothing saved; broken JSON; wrong shape; storage refused or blocked; clear.
 - **By hand in Chrome:** keyboard only, 360px and desktop widths, reload, and every state. No component tests, as decided for the upload page.
 
