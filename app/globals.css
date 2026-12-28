@@ -28,8 +28,13 @@
 
 :root {
   color-scheme: light;
-  /* Keeps focused fields and section links clear of the sticky save bar. */
-  scroll-padding-top: 72px;
+  /* Keeps focused fields and section links clear of the sticky save bar,
+     which is taller on a phone. */
+  scroll-padding-top: 128px;
+
+  @media (width >= 40rem) {
+    scroll-padding-top: 80px;
+  }
 }
 
 @layer base {

@@ -39,13 +39,12 @@ async function loadFonts({ regular, bold }: FontFiles) {
         { src: bold, fontWeight: 700 },
       ],
     });
-    // By default the library adds hyphens inside words. Instead, only break
-    // what is too long for a line, such as a link, and add no hyphen.
-    Font.registerHyphenationCallback((word) =>
-      word.length <= 40
-        ? [word]
-        : [...word].map((letter) => ({ string: letter, hyphen: null })),
-    );
+    // By default the library adds hyphens. Instead, only break what is too
+    // long for a line, such as a link, and never add a hyphen.
+    Font.registerHyphenationCallback((word) => {
+      const parts = word.length <= 40 ? [word] : [...word];
+      return parts.map((string) => ({ string, hyphen: null }));
+    });
   }
   // Fonts that loaded before are kept. One that failed is tried again.
   await Promise.all([Font.load(REGULAR), Font.load(BOLD)]);
@@ -72,11 +71,7 @@ function CvDocument({ cv }: { cv: Cv }) {
           <Text style={styles.headline}>{contact.headline}</Text>
         )}
         <Line parts={[contact.email, contact.phone, contact.location]} />
-        {[...contact.links, ...contact.notes].map((line, i) => (
-          <Text key={i} style={styles.muted}>
-            {line}
-          </Text>
-        ))}
+        <Line parts={[...contact.links, ...contact.notes]} />
 
         {cv.summary && (
           <>
@@ -116,9 +111,19 @@ function CvDocument({ cv }: { cv: Cv }) {
   );
 }
 
+// The space to keep free after a heading or title, in points. It is enough for
+// the next lines to wrap twice. Longer text can split between pages.
+const AFTER_HEADING = 125;
+const AFTER_TITLE = 65;
+
 function Heading({ children }: { children: string }) {
   return (
-    <Text style={styles.heading} minPresenceAhead={60}>
+    // "wrap={false}" keeps the heading and the line under it together.
+    <Text
+      style={styles.heading}
+      wrap={false}
+      minPresenceAhead={AFTER_HEADING}
+    >
       {children}
     </Text>
   );
@@ -141,7 +146,7 @@ function Entry({
   return (
     <>
       {title && (
-        <Text style={styles.title} minPresenceAhead={40}>
+        <Text style={styles.title} minPresenceAhead={AFTER_TITLE}>
           {title}
         </Text>
       )}
@@ -183,6 +188,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 16,
     marginBottom: 6,
+    paddingBottom: 4,
     borderBottom: "1 solid #C9CDD2",
   },
   title: { ...BOLD, fontSize: 11, marginTop: 6 },

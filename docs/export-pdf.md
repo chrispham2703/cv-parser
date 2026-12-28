@@ -32,7 +32,8 @@ I made the same long Vietnamese CV with each one and read it back with our `extr
 - `lib/cv-pdf.tsx` (new): the template, and `buildPdf(cv, fonts)`, which returns the PDF, or an error: `empty`, `no-font` or `missing-letters`.
 - `app/download-button.tsx` (new): loads `lib/cv-pdf.tsx` on click, then shows loading, errors and the download.
 - `public/fonts/` (new): `Inter-Regular.ttf`, `Inter-Bold.ttf`, `LICENSE.txt`.
-- `app/edit-step.tsx`, `app/steps.tsx` (edit): add the button, and replace "Coming soon".
+- `lib/cv-checks.ts` (edit): counts the errors and writes the note beside the button.
+- `app/edit-step.tsx`, `app/save-status.tsx`, `app/cv-app.tsx`, `app/steps.tsx` (edit): put the button in the bar that stays at the top, remember which CV was exported, and replace "Coming soon".
 - `package.json` (edit): one new dependency, `@react-pdf/renderer`.
 
 ## Font
@@ -42,7 +43,7 @@ Inter 4.1, as on the page. Its licence, SIL Open Font License 1.1, allows embedd
 ## From click to file
 
 1. Take the CV on screen, not the saved copy, so it works even when the browser refuses to save.
-2. Clean it with `lib/cv-to-print.ts`. The order is the same as in the editor. Section names are in English. Contact notes are printed under the contact details. Parser warnings and raw text are never printed.
+2. Clean it with `lib/cv-to-print.ts`. The order is the same as in the editor. Section names are in English. Links and contact notes share one line under the contact details. Parser warnings and raw text are never printed.
 3. Check that the font has every letter, then build the PDF and download it.
 
 **File name:** `Nguyễn Thị Hoa - CV.pdf`. Characters that file systems refuse (`\ / : * ? " < > |`) are removed. With no name, it is `CV.pdf`.
@@ -53,13 +54,13 @@ Inter 4.1, as on the page. Its licence, SIL Open Font License 1.1, allows embedd
 | --- | --- |
 | Ready | Amber "Download PDF" button, the only primary one on the editor |
 | Working | "Making your PDF…"; a second click does nothing |
-| Done | "Downloaded", announced to screen readers |
+| Done | "Downloaded", announced to screen readers. This and the messages below stay until the next edit or click |
 | Library or font did not load | "We couldn't load the PDF maker. Check your connection and try again." |
 | Building failed | "We couldn't make your PDF. Your CV is still here." |
 | Nothing to print | "Your CV is empty. Add something first." |
-| Letters missing from the font | "The PDF can't show these characters: 你 😀. Remove them and try again." No file is made |
+| Letters missing from the font | "The PDF can't show these characters: 你 😀. Remove them and try again." No file is made. It names at most ten |
 
-**When the CV still has errors:** the download still works, as saving does, because our checks can be wrong. A note beside the button says "1 error and 2 details still need checking". There is no extra confirmation.
+**When the CV still has errors:** the download still works, as saving does, because our checks can be wrong. A note beside the button says "1 error and 2 details still need checking". There is no extra confirmation. It replaces the box that counted the warnings, so the count is shown once.
 
 **Steps bar:** there is no separate Export screen. "Export" becomes the current step once a PDF is made, and an edit makes "Review and edit" current again.
 
@@ -69,8 +70,8 @@ My trial found these, and each fix below worked:
 
 - **Missing letters turn into junk without an error** (`你好` became `` `} ``). So we check first, using the font the library has loaded.
 - **Bullets left alone at the bottom of a page** (15 of 30 layouts). Put the bullet inside the text: 0 of 30. Forbidding a split is worse, because an item longer than a page loses its end.
-- **Headings left alone at the bottom** (11 of 30). `minPresenceAhead` fixes it: 0 of 30.
-- **English words get hyphens the user did not type.** Turning this off cuts off long links. So only words over 40 characters may break, with no hyphen added.
+- **Headings and titles left alone at the bottom** (11 of 30). `minPresenceAhead` keeps room for the next lines, even when they wrap. A heading also needs `wrap={false}`, or it can split from the line under it and skip that rule.
+- **English words get hyphens the user did not type.** Turning this off cuts off long links. So only words over 40 characters may break, with no hyphen added. Short words need the same "no hyphen" setting, or a hyphen appears where a line with `|` wraps.
 
 Checked in step 2: in a production build, Chrome and WebKit (Safari's engine) both make the PDF, and nothing is requested from another site. The download itself still needs a check in Safari, in step 3.
 
@@ -78,7 +79,7 @@ Checked in step 2: in a production build, Chrome and WebKit (Safari's engine) bo
 
 - **Read back (required):** build a PDF from the Vietnamese fixture, read it with `extractPdfText`, and find "Nguyễn Thị Hoa".
 - **Read back, content:** every field of each fake CV is in the text (ignoring line breaks), and an edited value replaces the old one.
-- **Read back, long CV:** more than one page, every item once, no page ending in a lone bullet or heading, and a long link unchanged.
+- **Read back, long CV:** more than one page, every item once, no page ending in a lone bullet or heading, and a long link unchanged. Lines with `|` are compared whole, at 40 lengths, and headings and titles at 43 page positions.
 - **Unit, cleaning:** blank lines, spaces only, empty entry, empty section, empty CV.
 - **Unit, file name:** Vietnamese, refused characters, no name.
 - **Unit, missing letters:** finds `你` and `😀`, accepts all Vietnamese letters.
@@ -89,6 +90,11 @@ Checked in step 2: in a production build, Chrome and WebKit (Safari's engine) bo
 1. `lib/cv-to-print.ts` with tests. No new dependency.
 2. Library, font and template, with the read-back tests. Prove it works in a Next.js build.
 3. The button, its states and the steps bar.
+
+## Known limits
+
+- Half of a broken emoji is not caught by the letter check, and prints as a wrong character, such as `=`.
+- A name with one very long word in wide letters can run off the page. Forty capital `W`s do; normal names are not affected.
 
 ## Decisions from review
 

@@ -57,6 +57,31 @@ test.each(allCvs)("prints every field of the $label CV", async ({ expected }) =>
   for (const value of allTexts(expected)) expect(text).toContain(squash(value));
 });
 
+test("puts links and notes on one line", async () => {
+  expect(await exportAndRead(englishCv.expected)).toMatch(
+    /^https:\/\/example\.com\/alex\s+\|\s+Full work rights in Exampleland$/m,
+  );
+});
+
+test("adds nothing where a line with | wraps", async () => {
+  const { contact } = englishCv.expected;
+  // Each length makes the line wrap at another place.
+  for (let length = 1; length <= 40; length++) {
+    const links = [
+      "linkedin.com/in/alex-example",
+      "github.com/alex-example",
+      "alexexample.dev",
+      `https://example.com/${"p".repeat(length)}`,
+    ];
+    const text = await exportAndRead({
+      ...englishCv.expected,
+      contact: { ...contact, links },
+    });
+    const line = [...links, ...contact.notes].join("|");
+    expect(squash(text)).toContain(squash(`${line}Summary`));
+  }
+});
+
 test("prints the edited value, not the old one", async () => {
   const edited = updateEntry(englishCv.expected, "experience", 0, {
     company: "Corrected Company",
@@ -98,6 +123,32 @@ test("a long CV loses nothing and keeps headings and bullets with their text", a
       expect(page.trim()).not.toMatch(
         /(•|Experience|Education|Skills|Projects|Title \d|Company \d.*|Developer|Science|Box)$/,
       );
+    }
+  }
+});
+
+const longText = "Senior engineer for web platforms and tools ";
+test.each([
+  { label: "short lines", title: "Developer", company: "Example Company", detail: "Fixed bugs" },
+  { label: "a long title", title: longText.repeat(3), company: "Example Company", detail: "Fixed bugs" },
+  { label: "a long company", title: "Developer", company: longText.repeat(4), detail: "Fixed bugs" },
+  { label: "all lines long", title: longText.repeat(3), company: longText.repeat(4), detail: `${longText.repeat(4)}end` },
+])("no heading or title ends a page, with $label", async ({ title, company, detail }) => {
+  const job = { title, company, start: null, end: null, details: [detail] };
+  // Without a headline, one page break falls inside the space under a heading.
+  const contact = { ...englishCv.expected.contact, headline: null };
+  // Each summary moves the page break to another line.
+  for (let lines = 5; lines <= 47; lines++) {
+    const text = await exportAndRead({
+      ...englishCv.expected,
+      contact,
+      summary: Array(lines).fill("Summary line").join("\n"),
+      experience: [job],
+    });
+    const lastTexts = ["Experience", "Education", "Skills", "Projects", title, "BSc Computer Science", "Recipe Box"];
+    for (const page of text.split("\n\n").slice(0, -1)) {
+      const isAlone = lastTexts.some((last) => squash(page).endsWith(squash(last)));
+      expect(isAlone, `${lines} summary lines`).toBe(false);
     }
   }
 });
