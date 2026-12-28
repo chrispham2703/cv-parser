@@ -102,6 +102,7 @@ The free limits are equal, so we take the larger production model; 20B is faster
 - **Other known limits:**
   - If Groq answers a cut-off reply with a 400 error instead of broken JSON, it is not retried. We have not tested this.
   - Names of skill groups, such as "Languages:", are dropped. Only the skills are kept.
+  - Project subtitles may be dropped, although the prompt asks to keep them in the project's details.
   - Link addresses hidden behind text in the PDF are not read, only addresses written out.
 
 ## Tests (Vitest, `fetch` stubbed, no real AI calls)
