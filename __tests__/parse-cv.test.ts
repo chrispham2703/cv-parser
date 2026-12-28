@@ -47,7 +47,7 @@ test("sends the CV text and a strict schema to Groq", async () => {
   });
 });
 
-test("limits the reply length, the reasoning and the waiting time", async () => {
+test("sends the token limit, temperature, reasoning settings and timeout", async () => {
   const timeout = vi.spyOn(AbortSignal, "timeout");
   fetchStub.mockResolvedValueOnce(goodReply());
   await parseCv(englishCv.text);
@@ -55,6 +55,7 @@ test("limits the reply length, the reasoning and the waiting time", async () => 
   const init = fetchStub.mock.calls[0][1];
   expect(JSON.parse(String(init?.body))).toMatchObject({
     max_completion_tokens: 4000,
+    temperature: 0,
     reasoning_effort: "low",
     include_reasoning: false,
   });
